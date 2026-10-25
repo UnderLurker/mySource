@@ -44,7 +44,8 @@ public:
     void updateBuffer();
     // 绘制顶点区间 [first, first+count)：bind program、上传 projection/tex/brush uniform、
     // bind 白纹理与 VAO、glDrawArrays
-    void drawRange(int32_t first, int32_t count, const glm::mat4& projection, const ULBrush& brush);
+    void drawRange(int32_t first, int32_t count, const glm::mat4& projection, const ULBrush& brush, bool useFont);
+    void drawText(float x, float y, const std::u16string& context);
     // 清空顶点暂存（每帧 flush 结束后由 Renderer 调用）
     void clear();
 

@@ -38,24 +38,24 @@ void VertexArrayObj::eraseBuffer(const std::shared_ptr<Buffer>& buffer) {
     else if (buffer->type() == BufferType::VBO) _vbos.erase(buffer->id());
 }
 
-void VertexArrayObj::setGlyphArrayBuffer() {
-    bind();
-    if (_glyphId != 0) return;
-    auto buffer = std::make_shared<BufferF>(BufferType::VBO);
-    buffer->setData(4 * 6, BufferUsage::DYNAMIC_DRAW);
-    _glyphId = buffer->id();
-    VertexArrayInfo info;
-    info.attrIndex = 0;
-    info.size      = 4;
-    info.stride    = 4;
-    info.offset    = 0;
-    setVertexAttribPointer(buffer, info);
-}
+// void VertexArrayObj::setGlyphArrayBuffer() {
+//     bind();
+//     if (_glyphId != 0) return;
+//     auto buffer = std::make_shared<BufferF>(BufferType::VBO);
+//     buffer->setData(4 * 6, BufferUsage::DYNAMIC_DRAW);
+//     _glyphId = buffer->id();
+//     VertexArrayInfo info;
+//     info.attrIndex = 0;
+//     info.size      = 4;
+//     info.stride    = 4;
+//     info.offset    = 0;
+//     setVertexAttribPointer(buffer, info);
+// }
 
-void VertexArrayObj::updateGlyphArray(const std::vector<float>& data) {
-    if (_glyphId == 0 || !hasBufferId(_glyphId)) return;
-    if (_vbos.at(_glyphId)) _vbos.at(_glyphId)->update(data);
-}
+// void VertexArrayObj::updateGlyphArray(const std::vector<float>& data) {
+//     if (_glyphId == 0 || !hasBufferId(_glyphId)) return;
+//     if (_vbos.at(_glyphId)) _vbos.at(_glyphId)->update(data);
+// }
 
 void VertexArrayObj::setVertexAttribPointer(const std::shared_ptr<Buffer>& buffer, const VertexArrayInfo& info) {
     if (!buffer) return;

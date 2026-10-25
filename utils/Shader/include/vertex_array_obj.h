@@ -39,8 +39,8 @@ public:
     uint32_t id() const { return _id; }
     VBOMap getVBO() const { return _vbos; }
     std::shared_ptr<Buffer> getVEO() const { return _veo; }
-    void setGlyphArrayBuffer();
-    void updateGlyphArray(const std::vector<float>& data);
+    // void setGlyphArrayBuffer();
+    // void updateGlyphArray(const std::vector<float>& data);
     void setVertexAttribPointer(const std::shared_ptr<Buffer>& buffer, const VertexArrayInfo& info);
 
 private:

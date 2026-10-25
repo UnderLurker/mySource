@@ -27,7 +27,14 @@ copy("shader_font") {
 
 action("shader_glsl") {
   script = "//build/copy.py"
-  inputs = [ "shader" ]
+  inputs = [
+    "shader/cube.frag",
+    "shader/cube.vert",
+    "shader/glyph.frag",
+    "shader/glyph.vert",
+    "shader/light.frag",
+    "shader/light.vert",
+  ]
   outputs = [ "$target_gen_dir/shader" ]
   args = [
     "--input", rebase_path("shader", root_build_dir),

@@ -124,34 +124,35 @@ void Program::setColor(const std::string& name, const Color& color) {
     set4Float(name, tmp[0], tmp[1], tmp[2], tmp[3]);
 }
 
-void Program::renderGlyph(const std::u16string& context, const GlyphConfiguration& config, VertexArrayObj& vao) {
-    this->bind();
-    setColor("glyphColor", config.color);
-    vao.setGlyphArrayBuffer();
-    float x = config.position.x, y = config.position.y;
-    auto codePoints = FontManager::UTF16ToCodePoints(context);
-    for (auto item : codePoints) {
-        Character ch = FontManager::GetInstance()->Get(item);
-        if (!ch.texture) continue;
+// void Program::renderGlyph(const std::u16string& context, const GlyphConfiguration& config, VertexArrayObj& vao) {
+//     this->bind();
+//     setColor("glyphColor", config.color);
+//     vao.setGlyphArrayBuffer();
+//     float x = config.position.x, y = config.position.y;
+//     auto codePoints = FontManager::UTF16ToCodePoints(context);
+//     for (auto item : codePoints) {
+//         auto* t = FontManager::GetInstance()->Get(item);
+//         if (t == nullptr) continue;
+//         const Character& ch = *t;
 
-        GLfloat xPos = x + ch.bearing.x * config.scale;
-        GLfloat yPos = y - (ch.size.height - ch.bearing.y) * config.scale;
+//         GLfloat xPos = x + ch.bearing.x * config.scale;
+//         GLfloat yPos = y - (ch.size.height - ch.bearing.y) * config.scale;
 
-        GLfloat w = ch.size.width * config.scale;
-        GLfloat h = ch.size.height * config.scale;
-        ch.texture->drawTexture(GL_TEXTURE0);
-        vao.updateGlyphArray({xPos,     yPos + h, 0.0, 0.0,
-                        xPos,     yPos,     0.0, 1.0,
-                        xPos + w, yPos,     1.0, 1.0,
-                        xPos,     yPos + h, 0.0, 0.0,
-                        xPos + w, yPos,     1.0, 1.0,
-                        xPos + w, yPos + h, 1.0, 0.0});
-        // 绘制四边形
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-        // 更新位置到下一个字形的原点，注意单位是1/64像素
-        x += (ch.advance >> 6) * config.scale; // 位偏移6个单位来获取单位为像素的值 (2^6 = 64)
-    }
-}
+//         GLfloat w = ch.size.width * config.scale;
+//         GLfloat h = ch.size.height * config.scale;
+//         ch.texture->drawTexture(GL_TEXTURE0);
+//         vao.updateGlyphArray({xPos,     yPos + h, 0.0, 0.0,
+//                         xPos,     yPos,     0.0, 1.0,
+//                         xPos + w, yPos,     1.0, 1.0,
+//                         xPos,     yPos + h, 0.0, 0.0,
+//                         xPos + w, yPos,     1.0, 1.0,
+//                         xPos + w, yPos + h, 1.0, 0.0});
+//         // 绘制四边形
+//         glDrawArrays(GL_TRIANGLES, 0, 6);
+//         // 更新位置到下一个字形的原点，注意单位是1/64像素
+//         x += (ch.advance >> 6) * config.scale; // 位偏移6个单位来获取单位为像素的值 (2^6 = 64)
+//     }
+// }
 
 void Program::addShader(const std::string& filePath, Shader::ShaderType type) {
     if (type == Shader::VERTEX_SHADER) {

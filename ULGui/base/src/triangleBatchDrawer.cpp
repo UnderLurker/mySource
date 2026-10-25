@@ -12,6 +12,11 @@ namespace ULGui::base {
 namespace {
 const std::string TRI_VERT_PATH = "base/shader/renderer.vert";
 const std::string TRI_FRAG_PATH = "base/shader/renderer.frag";
+void bindTexture() {
+    auto* fm = myUtil::FontManager::GetInstance();
+    if (!fm) return;
+    fm->bindAtlas();
+}
 } // namespace
 
 TriangleBatchDrawer::~TriangleBatchDrawer() { shutdown(); }
@@ -41,7 +46,6 @@ bool TriangleBatchDrawer::init() {
         LOGE("[TriangleBatchDrawer] create Texture fail!!!");
         return false;
     }
-    _texture->use();
     _texture->setImage2D(1, 1, white);
     _texture->setParam(GL_TEXTURE_MIN_FILTER, GL_LINEAR, GL_TEXTURE_MAG_FILTER, GL_LINEAR, GL_TEXTURE_WRAP_S,
                        GL_CLAMP_TO_EDGE, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -94,15 +98,71 @@ void TriangleBatchDrawer::updateBuffer() {
     _vertexBuffer->update(_vertices);
 }
 
-void TriangleBatchDrawer::drawRange(int32_t first, int32_t count, const glm::mat4& projection, const ULBrush& brush) {
+void TriangleBatchDrawer::drawRange(int32_t first, int32_t count, const glm::mat4& projection, const ULBrush& brush, bool useFont) {
     if (!_inited || count == 0) return;
     _program->bind();
     _program->setMatrix4fv("projection", glm::value_ptr(projection));
-    _program->setInt("tex", 0);
+    if (useFont) {
+        _program->setInt("fontBitMap", 0);
+        _program->setInt("uUseFont", useFont ? 1 : 0);
+    } else {
+        _program->setInt("tex", 0);
+        _program->setInt("uUseFont", 0); // 非文字段重置，避免上一文字段的状态泄漏
+    }
     uploadBrushUniforms(*_program, brush);
-    _texture->drawTexture(GL_TEXTURE0);
+    if (useFont) bindTexture();
+    else _texture->drawTexture(GL_TEXTURE0);
     _vao->bind();
     glDrawArrays(GL_TRIANGLES, first, count);
+}
+
+void TriangleBatchDrawer::drawText(float x, float y, const std::u16string& context) {
+    auto* fm = myUtil::FontManager::GetInstance();
+    if (!fm) return;
+
+    const auto codepoints = myUtil::FontManager::UTF16ToCodePoints(context);
+    if (codepoints.empty()) return;
+
+    // TODO: drawText 暂不支持颜色参数，顶点色先填白色：纯色画刷下即白字，渐变画刷下由 shader 着色
+    const RGBA color = RGBA::BLACK;
+    float penX = x;
+
+    for (auto code : codepoints) {
+        const auto* ch = fm->Get(code);
+        if (!ch) continue;
+
+        // 空格等空字形：只推进字距
+        if (ch->size.width <= 0.0f || ch->size.height <= 0.0f) {
+            penX += static_cast<float>(ch->advance);
+            continue;
+        }
+
+        if (_vertexCount + 6 > kMaxVertices) {
+            LOGE("[TriangleBatchDrawer] drawText: vertex buffer full");
+            break;
+        }
+
+        const float xpos = penX + ch->bearing.x;
+        const float ypos = y - ch->bearing.y;   // y 向下，bearing.y 是基线到字形顶部
+        const float w    = ch->size.width;
+        const float h    = ch->size.height;
+
+        const float u0 = ch->hRange.left;
+        const float u1 = ch->hRange.right;
+        const float v0 = ch->vRange.left;       // 字形底部
+        const float v1 = ch->vRange.right;      // 字形顶部
+
+        // 两个三角形：左上、右上、右下 / 左上、右下、左下
+        pushVertex(xpos,     ypos,     color, u0, v1);
+        pushVertex(xpos + w, ypos,     color, u1, v1);
+        pushVertex(xpos + w, ypos + h, color, u1, v0);
+
+        pushVertex(xpos,     ypos,     color, u0, v1);
+        pushVertex(xpos + w, ypos + h, color, u1, v0);
+        pushVertex(xpos,     ypos + h, color, u0, v0);
+
+        penX += static_cast<float>(ch->advance);
+    }
 }
 
 void TriangleBatchDrawer::clear() {

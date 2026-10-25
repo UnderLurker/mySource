@@ -45,7 +45,7 @@ public:
     void setVec4Array(const std::string& name, int count, const float* array);
     void setColor(const std::string& name, const Color& color);
 
-    void renderGlyph(const std::u16string& context, const GlyphConfiguration& config, VertexArrayObj& vao);
+    // void renderGlyph(const std::u16string& context, const GlyphConfiguration& config, VertexArrayObj& vao);
 
 private:
     void create(const std::string& filePath, Shader::ShaderType type) { addShader(filePath, type); }

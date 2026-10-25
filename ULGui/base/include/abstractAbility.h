@@ -65,6 +65,7 @@ public:
     void setViewPortSize(const GInt32& width, const GInt32& height);
     void setBrush(const ULBrush& brush) { _brush = brush; }
     void setBorder(const Border& border) { _border = border; }
+    void setText(float x, float y, const std::u16string& context);
     const Border& border() const { return _border; }
 
     void lineTo(const Point& start, const Point& end);

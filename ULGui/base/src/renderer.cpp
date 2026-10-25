@@ -8,14 +8,15 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <include/logger_wrapper.h>
 
-#include "ULGuiColor.h"
 #include "brush.h"
+#include "glyph.h"
 #include "program.h"
+#include "ULGuiColor.h"
 
 namespace ULGui::base {
 
 namespace {
-constexpr float kPi             = 3.14159265358979323846f;
+constexpr float kPi = 3.14159265358979323846f;
 
 // 虚线/点线图案比例（相对线宽）
 constexpr float kDashLengthScale  = 3.0f; // 实段 = 线宽 * 3
@@ -92,6 +93,7 @@ void Renderer::shutdown() {
     _mainSegStart = 0;
     _rectSegStart = 0;
     _inited       = false;
+    _mainIsText   = false;
 }
 
 void Renderer::setViewport(int width, int height) {
@@ -112,8 +114,8 @@ void Renderer::clear(const RGBA& color) {
 void Renderer::pushVertex(float x, float y, const RGBA& c, float u, float v) {
     // 主图元接在圆角矩形之后：先关闭矩形段，保证命令列表按提交顺序回放
     if (_roundedRectDrawer->instanceCount() != _rectSegStart) {
-        _cmds.push_back({DrawCmd::Kind::RoundedRect, _rectSegStart,
-                         _roundedRectDrawer->instanceCount() - _rectSegStart, _rectBrush});
+        _cmds.push_back({DrawCmd::Kind::RoundedRect, _rectSegStart, _roundedRectDrawer->instanceCount() - _rectSegStart,
+                         _rectBrush});
         _rectSegStart = _roundedRectDrawer->instanceCount();
     }
     _triangleBatch->pushVertex(x, y, c, u, v);
@@ -144,11 +146,12 @@ void Renderer::drawRoundedRectFill(float x,
                                    const ULBrush& brush) {
     if (w <= 0 || h <= 0) return;
     if (_roundedRectDrawer->isFull()) flush();
-    closeMainSegment();
+    closeMainSegment(_mainIsText);
+    _mainIsText = false;
     // 描边实例不关心画刷，只有填充触发画刷分段
     if (_roundedRectDrawer->instanceCount() != _rectSegStart && !(_rectBrush == brush)) {
-        _cmds.push_back({DrawCmd::Kind::RoundedRect, _rectSegStart,
-                         _roundedRectDrawer->instanceCount() - _rectSegStart, _rectBrush});
+        _cmds.push_back({DrawCmd::Kind::RoundedRect, _rectSegStart, _roundedRectDrawer->instanceCount() - _rectSegStart,
+                         _rectBrush});
         _rectSegStart = _roundedRectDrawer->instanceCount();
     }
     _rectBrush = brush;
@@ -250,7 +253,8 @@ void Renderer::drawPoint(float x, float y, float size, const ULBrush& brush) {
 void Renderer::drawSolidBorder(float x, float y, float w, float h, const Border& border) {
     if (w <= 0 || h <= 0) return;
     if (_roundedRectDrawer->isFull()) flush();
-    closeMainSegment();
+    closeMainSegment(_mainIsText);
+    _mainIsText = false;
     // 描边实例自带颜色、忽略渐变 uniform → 加入当前矩形段即可，不触发画刷切换。
     // pushStroke 内部会对线宽 clamp 并在全 0 时跳过。
     _roundedRectDrawer->pushStroke(x, y, w, h, border.radius, static_cast<float>(border.left),
@@ -364,20 +368,39 @@ void Renderer::drawBorder(float x, float y, float w, float h, const Border& bord
     }
 }
 
-void Renderer::applyBrush(const ULBrush& brush) {
-    // 一批顶点只能共用一套渐变 uniform；画刷变化时把旧批次收成一条命令，不再中途 flush
-    if (_triangleBatch->vertexCount() != _mainSegStart && !(_brush == brush)) {
-        _cmds.push_back({DrawCmd::Kind::Main, _mainSegStart,
-                         _triangleBatch->vertexCount() - _mainSegStart, _brush});
-        _mainSegStart = _triangleBatch->vertexCount();
+void Renderer::drawText(float x, float y, const std::u16string& context) {
+    if (!_triangleBatch) return;
+    // 文字顶点不经过 Renderer::pushVertex，必须手动关闭圆角矩形段
+    if (_roundedRectDrawer->instanceCount() != _rectSegStart) {
+        _cmds.push_back({DrawCmd::Kind::RoundedRect, _rectSegStart, _roundedRectDrawer->instanceCount() - _rectSegStart,
+                         _rectBrush});
+        _rectSegStart = _roundedRectDrawer->instanceCount();
     }
-    _brush = brush;
+    // 文字和图片纹理不同，必须切段；同段内不能混
+    if (_triangleBatch->vertexCount() != _mainSegStart && !_mainIsText) { closeMainSegment(false); }
+    _mainIsText = true;
+
+    // 容量兜底：一个字符 6 顶点，预留 6*字符数
+    size_t need = 6 * myUtil::FontManager::UTF16ToCodePoints(context).size();
+    if (_triangleBatch->vertexCount() + static_cast<int32_t>(need) > TriangleBatchDrawer::kMaxVertices) {
+        flush();
+        _mainIsText = true; // flush 后重新开始文字段
+    }
+    _triangleBatch->drawText(x, y, context);
 }
 
-void Renderer::closeMainSegment() {
+void Renderer::applyBrush(const ULBrush& brush) {
+    if (_triangleBatch->vertexCount() != _mainSegStart && (_mainIsText || !(_brush == brush))) {
+        closeMainSegment(_mainIsText);
+    }
+    _mainIsText = false; // 新段是图片段
+    _brush      = brush;
+}
+
+void Renderer::closeMainSegment(bool useFont) {
     if (_triangleBatch->vertexCount() == _mainSegStart) return;
-    _cmds.push_back({DrawCmd::Kind::Main, _mainSegStart,
-                     _triangleBatch->vertexCount() - _mainSegStart, _brush});
+    _cmds.push_back(
+        {DrawCmd::Kind::Main, _mainSegStart, _triangleBatch->vertexCount() - _mainSegStart, _brush, useFont});
     _mainSegStart = _triangleBatch->vertexCount();
 }
 
@@ -385,10 +408,11 @@ void Renderer::flush() {
     if (!_inited) return;
 
     // 1. 关闭未关闭的段（跨类关段后最多只有一类有未关数据，双关无害）
-    closeMainSegment();
+    closeMainSegment(_mainIsText);
+    _mainIsText = false;
     if (_roundedRectDrawer->instanceCount() > _rectSegStart) {
-        _cmds.push_back({DrawCmd::Kind::RoundedRect, _rectSegStart,
-                         _roundedRectDrawer->instanceCount() - _rectSegStart, _rectBrush});
+        _cmds.push_back({DrawCmd::Kind::RoundedRect, _rectSegStart, _roundedRectDrawer->instanceCount() - _rectSegStart,
+                         _rectBrush});
         _rectSegStart = _roundedRectDrawer->instanceCount();
     }
     if (_cmds.empty()) return;
@@ -400,7 +424,7 @@ void Renderer::flush() {
     // 3. 按提交顺序回放命令列表
     for (const auto& cmd : _cmds) {
         if (cmd.kind == DrawCmd::Kind::Main) {
-            _triangleBatch->drawRange(cmd.first, cmd.count, _projection, cmd.brush);
+            _triangleBatch->drawRange(cmd.first, cmd.count, _projection, cmd.brush, cmd.useFont);
         } else {
             _roundedRectDrawer->drawRange(cmd.first, cmd.count, _projection, cmd.brush);
         }

@@ -101,8 +101,8 @@ int main(int argc, char* argv[]) {
     lightEBO->setData(lightIndices, myUtil::BufferUsage::STATIC_DRAW);
     lightVAO.pushBuffer(lightEBO);
 
-    myUtil::VertexArrayObj glyphVAO;
-    glyphVAO.setGlyphArrayBuffer();
+    // myUtil::VertexArrayObj glyphVAO;
+    // glyphVAO.setGlyphArrayBuffer();
 
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     glEnable(GL_DEPTH_TEST);
@@ -175,8 +175,8 @@ int main(int argc, char* argv[]) {
         lightVAO.bind();
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
 
-        textProgram.renderGlyph(u"This is sample text你好", configuration1, glyphVAO);
-        textProgram.renderGlyph(u"(C) LearnOpenGL.com", configuration2, glyphVAO);
+        // textProgram.renderGlyph(u"This is sample text你好", configuration1, glyphVAO);
+        // textProgram.renderGlyph(u"(C) LearnOpenGL.com", configuration2, glyphVAO);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

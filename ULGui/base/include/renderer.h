@@ -13,6 +13,7 @@
 
 #include "border.h"
 #include "brush.h"
+#include "geometry.h"
 #include "program.h"
 #include "roundedRectDrawer.h"
 #include "triangleBatchDrawer.h"
@@ -49,6 +50,7 @@ public:
     void drawSolidBorder(float x, float y, float w, float h, const Border& border);
     // 绘制边框：矩形为边框所在区域，线宽/颜色/线型/圆角由 Border 描述
     void drawBorder(float x, float y, float w, float h, const Border& border);
+    void drawText(float x, float y, const std::u16string& context);
 
     // 一次性上传所有顶点并绘制，然后清空缓冲区
     void flush();
@@ -69,7 +71,7 @@ private:
     // 切换当前批处理的画刷；画刷变化时关闭旧主批段、另起新段（不再中途 flush）
     void applyBrush(const ULBrush& brush);
     // 主批段未关闭时收成一条命令（切换到圆角矩形批前调用）
-    void closeMainSegment();
+    void closeMainSegment(bool useFont = false);
 
 private:
     // 保序命令：主批次与圆角矩形批次各自成段，按提交顺序回放
@@ -79,6 +81,7 @@ private:
         uint32_t first;   // Main: 顶点偏移；RoundedRect: 实例偏移
         uint32_t count;
         ULBrush brush;
+        bool useFont = false;
     };
 
     std::unique_ptr<TriangleBatchDrawer> _triangleBatch;   // 主批次（矩形/线/圆/弧等图元）
@@ -90,6 +93,7 @@ private:
 
     ULBrush _brush;
     ULBrush _rectBrush;
+    bool _mainIsText {false};
 
     int _viewportW {0};
     int _viewportH {0};

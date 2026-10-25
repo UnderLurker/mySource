@@ -59,6 +59,9 @@ protected:
     void updateFrameSize();
 
 private:
+    void setWindowHint();
+
+private:
     AbstractWidget* _parent {nullptr};
     std::string _title {DEFAULT_WIDGET_TITLE};
     GLFWwindow* _window {nullptr};
@@ -66,6 +69,7 @@ private:
     GVec2i _location {0, 0};                                    // {left, top} or {x, y}
     RGBA _background = RGBA::WHITE;
     bool _smooth {true};
+    bool _inited {false};
     std::map<size_t, AbstractWidget*> _childWidget;
 };
 

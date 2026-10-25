@@ -1,13 +1,25 @@
 //
 // Created by XW on 2024/5/16.
 //
+#include <string>
 #include <thread>
 
+#include "abstractWidget.h"
 #include "baseGraphics.h"
 #include "widget.h"
-#include "abstractWidget.h"
 
 using namespace ULGui;
+
+class TestWidget : public ULGui::window::Widget {
+public:
+    using Widget::Widget;
+
+    void paintEvent(event::PaintEvent* event) override {
+        Widget::paintEvent(event);
+        setText(20, 40, u"你好 ULGui"); // y 是基线，要留出字形高度
+    }
+};
+
 class TriComponent : public virtual base::Triangle, public virtual AbstractWidget {
 public:
     void paintEvent(event::PaintEvent *event) override {
@@ -23,7 +35,7 @@ public:
 };
 
 int main() {
-    ULGui::window::Widget widget(600, 300);
+    TestWidget widget(600, 300);
     std::string str = "this is a title";
     widget.setTitle(str);
     widget.setBackground(ULGui::RGBA(122, 61, 61));

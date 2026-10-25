@@ -2,7 +2,12 @@ import("//config.gni")
 
 action("ulgui_shader_glsl") {
   script = "//build/copy.py"
-  inputs = [ "shader" ]
+  inputs = [
+    "shader/renderer.frag",
+    "shader/renderer.vert",
+    "shader/roundedRect.frag",
+    "shader/roundedRect.vert",
+  ]
   outputs = [ "$target_gen_dir/shader" ]
   args = [
     "--input", rebase_path("shader", root_build_dir),

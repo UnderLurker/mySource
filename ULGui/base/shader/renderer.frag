@@ -3,6 +3,8 @@ in vec4 vColor;
 in vec2 vUV;
 in vec2 vPos;
 uniform sampler2D tex;
+uniform sampler2D fontBitMap;  // 文字纹理集合
+uniform int uUseFont = 0;      // 0 用 tex，1 用 fontBitMap
 
 uniform int uBrushType;    // 0 纯色，1 线性渐变，2 径向渐变
 uniform int uSpread;       // 0 pad，1 repeat，2 reflect
@@ -46,10 +48,15 @@ void main()
         vec2 d = uGradStop - uGradStart;
         float len2 = dot(d, d);
         float t = len2 <= 0.0 ? 0.0 : dot(vPos - uGradStart, d) / len2;
-        baseColor = sampleStops(t);
+        vec4 g = sampleStops(t);
+        baseColor = vec4(g.rgb, g.a * vColor.a);
     } else if (uBrushType == 2) {
         float t = uGradRadius <= 0.0 ? 0.0 : length(vPos - uGradCenter) / uGradRadius;
-        baseColor = sampleStops(t);
+        vec4 g = sampleStops(t);
+        baseColor = vec4(g.rgb, g.a * vColor.a);
     }
-    FragColor = texture(tex, vUV) * baseColor;
+    vec4 texColor;
+    if (uUseFont == 0) texColor = texture(tex, vUV);
+    else texColor = texture(fontBitMap, vUV);
+    FragColor = texColor * baseColor;
 }

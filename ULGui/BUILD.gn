@@ -68,6 +68,15 @@ shared_library("Window") {
     "$third_part/glfw:glfw",
     "$utils_path/Shader:shader_shared",
   ]
+  deps = [ ":ulgui_font" ]
+}
+
+copy("ulgui_font") {
+  sources = [
+    "../utils/Shader/fonts/consola.ttf",
+    "../utils/Shader/fonts/STXINGKA.ttf",
+  ]
+  outputs = [ "$target_gen_dir/fonts/{{source_name_part}}.ttf" ]
 }
 
 group("ULGui_test") {

@@ -13,6 +13,12 @@ void AbstractAbility::setViewPortSize(const GInt32& width, const GInt32& height)
     base::Renderer::instance().setViewport(width, height);
 }
 
+void AbstractAbility::setText(float x, float y, const std::u16string& context) {
+    if (x < .0f || y < .0f) return;
+    auto& render = base::Renderer::instance();
+    render.drawText(x, y, context);
+}
+
 void AbstractAbility::lineTo(const Point& start, const Point& end) { lineTo({start, end}); }
 
 void AbstractAbility::lineTo(const std::vector<Point>& pointList) {
