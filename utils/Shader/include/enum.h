@@ -35,6 +35,11 @@ enum BufferType {
     UBO, // 可单独使用
 };
 
+enum FontWeight {
+    NORMAL,
+    BOLD,
+};
+
 } // namespace myUtil
 
 #endif // !_VERTEX_ENUM_H

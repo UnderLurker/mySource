@@ -16,7 +16,8 @@ namespace ULGui::base {
 #define FONT_DEFAULT_FAMILY ""
 
 enum FontWeight : size_t {
-    Normal = 0
+    Normal = 0,
+    Bold,
 };
 
 class ULFont {

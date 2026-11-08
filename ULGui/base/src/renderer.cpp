@@ -368,7 +368,7 @@ void Renderer::drawBorder(float x, float y, float w, float h, const Border& bord
     }
 }
 
-void Renderer::drawText(float x, float y, const std::u16string& context) {
+void Renderer::drawText(float x, float y, const std::u16string& context, uint8_t size, FontWeight weight) {
     if (!_triangleBatch) return;
     // 文字顶点不经过 Renderer::pushVertex，必须手动关闭圆角矩形段
     if (_roundedRectDrawer->instanceCount() != _rectSegStart) {
@@ -386,6 +386,8 @@ void Renderer::drawText(float x, float y, const std::u16string& context) {
         flush();
         _mainIsText = true; // flush 后重新开始文字段
     }
+    _triangleBatch->setFontSize(size);
+    _triangleBatch->setFontWeight(weight);
     _triangleBatch->drawText(x, y, context);
 }
 

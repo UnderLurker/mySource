@@ -12,10 +12,10 @@ namespace ULGui::base {
 namespace {
 const std::string TRI_VERT_PATH = "base/shader/renderer.vert";
 const std::string TRI_FRAG_PATH = "base/shader/renderer.frag";
-void bindTexture() {
+void bindTexture(uint8_t fontSize, FontWeight fontWeight) {
     auto* fm = myUtil::FontManager::GetInstance();
     if (!fm) return;
-    fm->bindAtlas();
+    fm->bindAtlas(fontSize, static_cast<myUtil::FontWeight>(fontWeight));
 }
 } // namespace
 
@@ -110,7 +110,7 @@ void TriangleBatchDrawer::drawRange(int32_t first, int32_t count, const glm::mat
         _program->setInt("uUseFont", 0); // 非文字段重置，避免上一文字段的状态泄漏
     }
     uploadBrushUniforms(*_program, brush);
-    if (useFont) bindTexture();
+    if (useFont) bindTexture(_fontSize, _fontWeight);
     else _texture->drawTexture(GL_TEXTURE0);
     _vao->bind();
     glDrawArrays(GL_TRIANGLES, first, count);
@@ -125,10 +125,10 @@ void TriangleBatchDrawer::drawText(float x, float y, const std::u16string& conte
 
     // TODO: drawText 暂不支持颜色参数，顶点色先填白色：纯色画刷下即白字，渐变画刷下由 shader 着色
     const RGBA color = RGBA::BLACK;
-    float penX = x;
+    float penX       = x;
 
     for (auto code : codepoints) {
-        const auto* ch = fm->Get(code);
+        const auto* ch = fm->Get(code, _fontSize, static_cast<myUtil::FontWeight>(_fontWeight));
         if (!ch) continue;
 
         // 空格等空字形：只推进字距
@@ -143,23 +143,23 @@ void TriangleBatchDrawer::drawText(float x, float y, const std::u16string& conte
         }
 
         const float xpos = penX + ch->bearing.x;
-        const float ypos = y - ch->bearing.y;   // y 向下，bearing.y 是基线到字形顶部
+        const float ypos = y - ch->bearing.y; // y 向下，bearing.y 是基线到字形顶部
         const float w    = ch->size.width;
         const float h    = ch->size.height;
 
         const float u0 = ch->hRange.left;
         const float u1 = ch->hRange.right;
-        const float v0 = ch->vRange.left;       // 字形底部
-        const float v1 = ch->vRange.right;      // 字形顶部
+        const float v0 = ch->vRange.left;  // 字形底部
+        const float v1 = ch->vRange.right; // 字形顶部
 
         // 两个三角形：左上、右上、右下 / 左上、右下、左下
-        pushVertex(xpos,     ypos,     color, u0, v1);
-        pushVertex(xpos + w, ypos,     color, u1, v1);
+        pushVertex(xpos, ypos, color, u0, v1);
+        pushVertex(xpos + w, ypos, color, u1, v1);
         pushVertex(xpos + w, ypos + h, color, u1, v0);
 
-        pushVertex(xpos,     ypos,     color, u0, v1);
+        pushVertex(xpos, ypos, color, u0, v1);
         pushVertex(xpos + w, ypos + h, color, u1, v0);
-        pushVertex(xpos,     ypos + h, color, u0, v0);
+        pushVertex(xpos, ypos + h, color, u0, v0);
 
         penX += static_cast<float>(ch->advance);
     }

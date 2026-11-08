@@ -92,7 +92,7 @@ public:
         }
     }
 
-    static DimensionUnit convertStringToUnit(const std::string& str) { return None; }
+    static DimensionUnit convertStringToUnit(const std::string&) { return None; }
 
 private:
     float _value {DIMENSION_DEFAULT_NUMBER};

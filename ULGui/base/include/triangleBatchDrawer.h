@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "brush.h"
+#include "font.h"
 #include "program.h"
 #include "texture.h"
 #include "vertex_array_obj.h"
@@ -48,6 +49,8 @@ public:
     void drawText(float x, float y, const std::u16string& context);
     // 清空顶点暂存（每帧 flush 结束后由 Renderer 调用）
     void clear();
+    void setFontSize(uint8_t fontSize) { _fontSize = fontSize; }
+    void setFontWeight(FontWeight fontWeight) { _fontWeight = fontWeight; }
 
 private:
     bool createVAO();
@@ -59,6 +62,8 @@ private:
     std::vector<float> _vertices;                   // CPU 暂存
     uint32_t _vertexCount {0};
     bool _inited {false};
+    uint8_t _fontSize = DEFAULT_FONT_SIZE;
+    FontWeight _fontWeight = FontWeight::Normal;
 };
 
 } // namespace ULGui::base

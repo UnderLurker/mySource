@@ -10,6 +10,7 @@
 #include "border.h"
 #include "brush.h"
 #include "coord.h"
+#include "font.h"
 #include "ULGuiGVec.h"
 
 namespace ULGui::base {
@@ -65,7 +66,7 @@ public:
     void setViewPortSize(const GInt32& width, const GInt32& height);
     void setBrush(const ULBrush& brush) { _brush = brush; }
     void setBorder(const Border& border) { _border = border; }
-    void setText(float x, float y, const std::u16string& context);
+    void setText(float x, float y, const std::u16string& context, uint8_t size = 24, FontWeight weight = FontWeight::Normal);
     const Border& border() const { return _border; }
 
     void lineTo(const Point& start, const Point& end);

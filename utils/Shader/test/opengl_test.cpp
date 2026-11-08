@@ -125,16 +125,16 @@ int main(int argc, char* argv[]) {
     lightModel = glm::scale(lightModel, glm::vec3(0.2, 0.2, 0.2));
     glm::mat4 project(1.0f);
     project = glm::perspective(glm::radians(camera.getFov()), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
-    myUtil::GlyphConfiguration configuration1{
-        myUtil::OffsetF {25.0f, 25.0f},
-        1.0f,
-        myUtil::RED
-    };
-    myUtil::GlyphConfiguration configuration2{
-        myUtil::OffsetF {1040.0f, 1070.0f},
-        1.0f,
-        myUtil::BLUE
-    };
+    // myUtil::GlyphConfiguration configuration1{
+    //     myUtil::OffsetF {25.0f, 25.0f},
+    //     1.0f,
+    //     myUtil::RED
+    // };
+    // myUtil::GlyphConfiguration configuration2{
+    //     myUtil::OffsetF {1040.0f, 1070.0f},
+    //     1.0f,
+    //     myUtil::BLUE
+    // };
     while (!glfwWindowShouldClose(window)) {
         processInput(window);
 

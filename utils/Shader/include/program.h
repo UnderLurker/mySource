@@ -8,6 +8,7 @@
 #include <glad/glad.h>
 #include <vector>
 
+#include "color.h"
 #include "glyph.h"
 #include "shader.h"
 #include "Util.h"

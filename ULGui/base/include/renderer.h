@@ -50,7 +50,7 @@ public:
     void drawSolidBorder(float x, float y, float w, float h, const Border& border);
     // 绘制边框：矩形为边框所在区域，线宽/颜色/线型/圆角由 Border 描述
     void drawBorder(float x, float y, float w, float h, const Border& border);
-    void drawText(float x, float y, const std::u16string& context);
+    void drawText(float x, float y, const std::u16string& context, uint8_t size = 24, FontWeight weight = FontWeight::Normal);
 
     // 一次性上传所有顶点并绘制，然后清空缓冲区
     void flush();

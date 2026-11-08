@@ -57,6 +57,28 @@ struct IsValidDataType : std::false_type {};
 template<typename T>
 struct IsValidDataType<T, std::void_t<decltype(DataTypeTraits<T>::type)>> : std::true_type {};
 
+template<typename T>
+struct Offset {
+    T x;
+    T y;
+};
+
+template<typename T>
+struct Size {
+    T width;
+    T height;
+};
+
+template<typename T>
+struct Range {
+    T left;
+    T right;
+};
+
+using OffsetF = Offset<float>;
+using SizeF   = Size<float>;
+using RangeF  = Range<float>;
+
 } // namespace myUtil
 
 #endif // !_SHADER_COMMON_H
