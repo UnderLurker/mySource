@@ -77,14 +77,19 @@ const Character* FontManager::Get(CharCode code, uint8_t size, FontWeight weight
     return atlas->Get(code);
 }
 
-std::shared_ptr<myUtil::Texture> FontManager::GetAtlas(uint8_t size, FontWeight weight) const {
+uint32_t FontManager::GetAtlasCount(uint8_t size, FontWeight weight) const {
     auto iter = _atlasMap.find(MakeKey(size, weight));
-    return iter != _atlasMap.end() ? iter->second->GetAtlas() : nullptr;
+    return iter != _atlasMap.end() ? iter->second->GetAtlasCount() : 0;
 }
 
-void FontManager::bindAtlas(uint8_t size, FontWeight weight) {
-    std::shared_ptr<myUtil::Texture> atlas = GetAtlas(size, weight);
-    if (atlas) atlas->drawTexture(GL_TEXTURE0);
+std::shared_ptr<myUtil::Texture> FontManager::GetAtlas(uint8_t size, FontWeight weight, uint32_t index) const {
+    auto iter = _atlasMap.find(MakeKey(size, weight));
+    return iter != _atlasMap.end() ? iter->second->GetAtlas(index) : nullptr;
+}
+
+void FontManager::BindAtlas(uint8_t size, FontWeight weight, uint32_t index) {
+    std::shared_ptr<myUtil::Texture> atlas = GetAtlas(size, weight, index);
+    if (atlas) atlas->activeTexture(GL_TEXTURE0);
 }
 
 void FontManager::Clear() {

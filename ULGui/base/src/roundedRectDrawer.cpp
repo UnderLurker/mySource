@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <glm/gtc/type_ptr.hpp>
 
+#include "gl_state_cache.h"
 #include "include/logger_wrapper.h"
 
 namespace ULGui::base {
@@ -58,7 +59,7 @@ bool RoundedRectDrawer::init() {
         return false;
     }
     if (!createVAO()) return false;
-    glBindVertexArray(0);
+    myUtil::GlStateCache::unbindVAO();
     _inited = true;
     return true;
 }

@@ -3,6 +3,7 @@
 //
 #include "triangleBatchDrawer.h"
 
+#include <algorithm>
 #include <glm/gtc/type_ptr.hpp>
 
 #include "include/logger_wrapper.h"
@@ -12,10 +13,10 @@ namespace ULGui::base {
 namespace {
 const std::string TRI_VERT_PATH = "base/shader/renderer.vert";
 const std::string TRI_FRAG_PATH = "base/shader/renderer.frag";
-void bindTexture(uint8_t fontSize, FontWeight fontWeight) {
+void bindTexture(uint8_t fontSize, FontWeight fontWeight, uint32_t pageIndex) {
     auto* fm = myUtil::FontManager::GetInstance();
     if (!fm) return;
-    fm->bindAtlas(fontSize, static_cast<myUtil::FontWeight>(fontWeight));
+    fm->BindAtlas(fontSize, static_cast<myUtil::FontWeight>(fontWeight), pageIndex);
 }
 } // namespace
 
@@ -64,6 +65,7 @@ bool TriangleBatchDrawer::init() {
 
 void TriangleBatchDrawer::shutdown() {
     _vertices.clear();
+    _fontRuns.clear();
     _vertexCount = 0;
     _vertexBuffer.reset();
     _vao.reset();
@@ -104,16 +106,39 @@ void TriangleBatchDrawer::drawRange(int32_t first, int32_t count, const glm::mat
     _program->setMatrix4fv("projection", glm::value_ptr(projection));
     if (useFont) {
         _program->setInt("fontBitMap", 0);
-        _program->setInt("uUseFont", useFont ? 1 : 0);
+        _program->setInt("uUseFont", 1);
     } else {
         _program->setInt("tex", 0);
         _program->setInt("uUseFont", 0); // 非文字段重置，避免上一文字段的状态泄漏
     }
     uploadBrushUniforms(*_program, brush);
-    if (useFont) bindTexture(_fontSize, _fontWeight);
-    else _texture->drawTexture(GL_TEXTURE0);
     _vao->bind();
-    glDrawArrays(GL_TRIANGLES, first, count);
+
+    if (!useFont) {
+        _texture->activeTexture(GL_TEXTURE0);
+        glDrawArrays(GL_TRIANGLES, first, count);
+        return;
+    }
+
+    // 文字段：字形可能落在不同图集页，按页拆分子区间，每页绑定对应纹理后各画一次。
+    // run 可能跨命令段（相邻 drawText 同页合并），故子区间按 [first, first+count) 裁剪。
+    const int32_t end = first + count;
+    if (_fontRuns.empty()) {
+        // 兜底：无分页记录时按第 0 页整段绘制
+        bindTexture(_fontSize, _fontWeight, 0);
+        glDrawArrays(GL_TRIANGLES, first, count);
+        return;
+    }
+    for (size_t i = 0; i < _fontRuns.size(); ++i) {
+        const int32_t runStart = static_cast<int32_t>(_fontRuns[i].start);
+        if (runStart >= end) break;
+        const int32_t runEnd   = (i + 1 < _fontRuns.size()) ? static_cast<int32_t>(_fontRuns[i + 1].start) : end;
+        const int32_t segStart = std::max(runStart, first);
+        const int32_t segEnd   = std::min(runEnd, end);
+        if (segStart >= segEnd) continue;
+        bindTexture(_fontRuns[i].size, _fontRuns[i].weight, _fontRuns[i].page);
+        glDrawArrays(GL_TRIANGLES, segStart, segEnd - segStart);
+    }
 }
 
 void TriangleBatchDrawer::drawText(float x, float y, const std::u16string& context) {
@@ -142,6 +167,12 @@ void TriangleBatchDrawer::drawText(float x, float y, const std::u16string& conte
             break;
         }
 
+        // 字形页/字号/字重与上一 run 不同 → 新起一段分页区间（run 的 start 必须与顶点推进严格对应）
+        if (_fontRuns.empty() || _fontRuns.back().page != ch->textureIndex ||
+            _fontRuns.back().size != _fontSize || _fontRuns.back().weight != _fontWeight) {
+            _fontRuns.push_back({_vertexCount, ch->textureIndex, _fontSize, _fontWeight});
+        }
+
         const float xpos = penX + ch->bearing.x;
         const float ypos = y - ch->bearing.y; // y 向下，bearing.y 是基线到字形顶部
         const float w    = ch->size.width;
@@ -167,6 +198,7 @@ void TriangleBatchDrawer::drawText(float x, float y, const std::u16string& conte
 
 void TriangleBatchDrawer::clear() {
     _vertices.clear();
+    _fontRuns.clear();
     _vertexCount = 0;
 }
 

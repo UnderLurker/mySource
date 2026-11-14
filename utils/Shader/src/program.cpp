@@ -5,6 +5,7 @@
 
 #include <glad/glad.h>
 
+#include "gl_state_cache.h"
 #include "include/logger_wrapper.h"
 
 NAME_SPACE_START(myUtil)
@@ -16,14 +17,16 @@ void shaderAttach(uint32_t programId, const std::vector<std::unique_ptr<Shader>>
 Program::~Program() {
     if (_programId == 0 || !_status) return;
     glDeleteProgram(_programId);
+    // 删除会解绑当前 program，缓存需同步失效（防 id 复用）
+    GlStateCache::invalidateProgram(_programId);
     _programId = 0;
 }
 
 void Program::setName(const std::string& name) { _name = name; }
 
-void Program::bind() const { glUseProgram(_programId); }
+void Program::bind() const { GlStateCache::useProgram(_programId); }
 
-void Program::unBind() const { glUseProgram(0); }
+void Program::unBind() const { GlStateCache::useProgram(0); }
 
 void Program::push_back(std::unique_ptr<Shader>&& shader) {
     if (!shader->_status) return;
@@ -140,7 +143,7 @@ void Program::setColor(const std::string& name, const Color& color) {
 
 //         GLfloat w = ch.size.width * config.scale;
 //         GLfloat h = ch.size.height * config.scale;
-//         ch.texture->drawTexture(GL_TEXTURE0);
+//         ch.texture->activeTexture(GL_TEXTURE0);
 //         vao.updateGlyphArray({xPos,     yPos + h, 0.0, 0.0,
 //                         xPos,     yPos,     0.0, 1.0,
 //                         xPos + w, yPos,     1.0, 1.0,

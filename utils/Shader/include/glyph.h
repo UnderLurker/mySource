@@ -54,11 +54,22 @@ public:
     void SetCurDir(const std::string& dir);
 
     /**
-     * @brief 返回 (size, weight) 配置的图集纹理；未创建过则返回 nullptr。
+     * @brief 返回 (size, weight) 配置的图集页数；未创建过则返回 0。
+     */
+    uint32_t GetAtlasCount(uint8_t size      = DEFAULT_FONT_SIZE,
+                           FontWeight weight = FontWeight::NORMAL) const;
+
+    /**
+     * @brief 返回 (size, weight) 配置第 index 页的图集纹理；未创建或越界返回 nullptr。
      */
     std::shared_ptr<myUtil::Texture> GetAtlas(uint8_t size      = DEFAULT_FONT_SIZE,
-                                              FontWeight weight = FontWeight::NORMAL) const;
-    void bindAtlas(uint8_t size = DEFAULT_FONT_SIZE, FontWeight weight = FontWeight::NORMAL);
+                                              FontWeight weight = FontWeight::NORMAL,
+                                              uint32_t index    = 0) const;
+
+    /**
+     * @brief 绑定 (size, weight) 配置第 index 页图集纹理到 GL_TEXTURE0；越界不绑定。
+     */
+    void BindAtlas(uint8_t size = DEFAULT_FONT_SIZE, FontWeight weight = FontWeight::NORMAL, uint32_t index = 0);
 
     /**
      * @brief 释放所有图集的纹理与字形缓存。

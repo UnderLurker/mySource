@@ -4,13 +4,18 @@
 #include "vertex_array_obj.h"
 
 #include "common.h"
+#include "gl_state_cache.h"
 #include "include/logger_wrapper.h"
 
 NAME_SPACE_START(myUtil)
 
 VertexArrayObj::VertexArrayObj() { glGenVertexArrays(1, &_id); }
 VertexArrayObj::~VertexArrayObj() {
-    if (_id != 0) glDeleteVertexArrays(1, &_id);
+    if (_id != 0) {
+        glDeleteVertexArrays(1, &_id);
+        // 删除会解绑当前 VAO，缓存需同步失效（防 id 复用）
+        GlStateCache::invalidateVAO(_id);
+    }
 }
 
 void VertexArrayObj::pushBuffer(const std::shared_ptr<Buffer>& buffer) {

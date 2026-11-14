@@ -46,6 +46,7 @@ shared_library("shader_shared") {
   sources = [
     "src/camera.cpp",
     "src/face.cpp",
+    "src/gl_state_cache.cpp",
     "src/glyph.cpp",
     "src/glyph_atlas.cpp",
     "src/program.cpp",

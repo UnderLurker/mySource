@@ -12,6 +12,7 @@
 
 #include "buffer.h"
 #include "enum.h"
+#include "gl_state_cache.h"
 #include "Util.h"
 
 NAME_SPACE_START(myUtil)
@@ -34,8 +35,8 @@ public:
     void eraseBuffer(uint32_t id);
     void eraseBuffer(const std::shared_ptr<Buffer>& buffer);
     std::shared_ptr<Buffer> getBufferById(uint32_t id);
-    void bind() const { glBindVertexArray(_id); }
-    void unBind() const { glBindVertexArray(0); }
+    void bind() const { GlStateCache::bindVAO(_id); }
+    void unBind() const { GlStateCache::unbindVAO(); }
     uint32_t id() const { return _id; }
     VBOMap getVBO() const { return _vbos; }
     std::shared_ptr<Buffer> getVEO() const { return _veo; }

@@ -9,6 +9,7 @@
 #include <include/logger_wrapper.h>
 
 #include "brush.h"
+#include "gl_state_cache.h"
 #include "glyph.h"
 #include "program.h"
 #include "ULGuiColor.h"
@@ -68,7 +69,7 @@ bool Renderer::init(int viewportWidth, int viewportHeight, void* (*getProcAddres
         return false;
     }
 
-    glBindVertexArray(0);
+    myUtil::GlStateCache::unbindVAO();
 
     // 2D 不需要深度测试；开启混合支持半透明
     glDisable(GL_DEPTH_TEST);
@@ -431,7 +432,7 @@ void Renderer::flush() {
             _roundedRectDrawer->drawRange(cmd.first, cmd.count, _projection, cmd.brush);
         }
     }
-    glBindVertexArray(0);
+    myUtil::GlStateCache::unbindVAO();
 
     // 4. 清空暂存与命令列表
     _mainSegStart = 0;

@@ -92,19 +92,19 @@ public:
     explicit Texture(TextureType type);
 
     /**
-     * @brief 析构，释放底层 OpenGL 纹理对象。
+     * @brief 析构，释放底层 OpenGL 纹理对象，并同步失效绑定缓存。
      */
-    virtual ~Texture() { glDeleteTextures(1, &_textureId); }
+    virtual ~Texture();
 
     /**
-     * @brief 将本纹理绑定到其类型对应的当前活动纹理单元。
+     * @brief 将本纹理绑定到其类型对应的当前活动纹理单元，并同步绑定缓存。
      */
-    void bind() const { glBindTexture(_type, _textureId); }
+    void bind() const;
 
     /**
-     * @brief 解绑当前类型的纹理（绑定 0）。
+     * @brief 解绑当前类型的纹理（绑定 0），并同步绑定缓存。
      */
-    void unBind() const { glBindTexture(_type, 0); }
+    void unBind() const;
 
     /**
      * @brief 设置单个纹理参数。
@@ -190,7 +190,7 @@ public:
      * @param texture 纹理单元，如
      * GL_TEXTURE0、GL_TEXTURE1。
      */
-    void drawTexture(uint32_t texture) const;
+    void activeTexture(uint32_t texture) const;
 
     /**
      * @brief 返回通过 setImage2D 记录的纹理宽度（纹素）。
