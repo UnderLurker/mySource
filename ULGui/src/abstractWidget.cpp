@@ -78,7 +78,7 @@ bool AbstractWidget::show() {
     while (!glfwWindowShouldClose(_window)) {
         updateFrameSize();
 
-        renderer.clear(background());
+        renderer.submit(base::ClearCmd {background()});
 
         event::PaintEvent event;
         paintEvent(&event);

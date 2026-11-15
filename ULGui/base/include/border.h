@@ -17,6 +17,8 @@ struct BorderRadius {
     double leftBottom {0.0};
     double rightTop {0.0};
     double rightBottom {0.0};
+    BorderRadius()
+        : BorderRadius(0.0) {}
     BorderRadius(double lt, double rt, double rb, double lb)
         : leftTop(lt), leftBottom(lb), rightTop(rt), rightBottom(rb) {}
     BorderRadius(double uniform)

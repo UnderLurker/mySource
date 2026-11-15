@@ -10,22 +10,25 @@ action("ulgui_shader_glsl") {
   ]
   outputs = [ "$target_gen_dir/shader" ]
   args = [
-    "--input", rebase_path("shader", root_build_dir),
-    "--dest", rebase_path("$target_gen_dir", root_build_dir),
+    "--input",
+    rebase_path("shader", root_build_dir),
+    "--dest",
+    rebase_path("$target_gen_dir", root_build_dir),
   ]
 }
 
 shared_library("BaseGraphics") {
   sources = [
+    "//src/glad.c",
     "src/abstractAbility.cpp",
     "src/baseGraphics.cpp",
     "src/brush.cpp",
+    "src/command/drawCommand.cpp",
     "src/font.cpp",
     "src/pen.cpp",
     "src/renderer.cpp",
     "src/roundedRectDrawer.cpp",
     "src/triangleBatchDrawer.cpp",
-    "//src/glad.c",
   ]
   configs += [
     "$third_part/glm:glm_config",

@@ -25,6 +25,13 @@ constexpr float kGapLengthScale   = 2.0f; // 空段 = 线宽 * 2
 constexpr float kDotLengthScale   = 0.9f; // 点线实段 ≈ 线宽
 constexpr int kMaxDashArcSegments = 512;  // 每段角弧最多细分段数（约 1px/段，防顶点缓冲溢出）
 
+template<typename... Ts>
+struct Overload : Ts... {
+    using Ts::operator()...;
+};
+template<typename... Ts>
+Overload(Ts...) -> Overload<Ts...>;
+
 // 顶点色只承载纯色；渐变画刷在 fragment shader 中逐像素计算，这里填白色占位
 RGBA vertexColor(const ULBrush& brush) {
     const auto style = brush.style();
@@ -91,6 +98,7 @@ void Renderer::shutdown() {
     if (_roundedRectDrawer) _roundedRectDrawer->shutdown();
     _roundedRectDrawer.reset();
     _cmds.clear();
+    _pending.clear();
     _mainSegStart = 0;
     _rectSegStart = 0;
     _inited       = false;
@@ -104,6 +112,14 @@ void Renderer::setViewport(int width, int height) {
     // 左上角原点，y 向下：glm::ortho(0, w, h, 0)
     _projection = glm::ortho(0.0f, static_cast<float>(width), static_cast<float>(height), 0.0f, -1.0f, 1.0f);
     if (_inited) glViewport(0, 0, width, height);
+}
+
+void Renderer::submit(DrawCommand&& cmd) {
+    _pending.emplace_back(std::move(cmd));
+}
+
+void Renderer::submit(const DrawCommand& cmd) {
+    _pending.push_back(cmd);
 }
 
 void Renderer::clear(const RGBA& color) {
@@ -123,8 +139,8 @@ void Renderer::pushVertex(float x, float y, const RGBA& c, float u, float v) {
 }
 
 void Renderer::pushTriangle(float x0, float y0, float x1, float y1, float x2, float y2, const ULBrush& brush) {
-    // 防溢出：顶点放不下时先 flush 掉已记录的批次（不在 pushVertex 里做，避免把三角形拆到两次 draw）
-    if (_triangleBatch->vertexCount() + 3 > TriangleBatchDrawer::kMaxVertices) flush();
+    // 防溢出：顶点放不下时先排空已记录的批次（不翻译新命令，避免画序被拆分）
+    if (_triangleBatch->vertexCount() + 3 > TriangleBatchDrawer::kMaxVertices) drainBatch();
     applyBrush(brush);
     const RGBA color = vertexColor(brush);
     pushVertex(x0, y0, color, 0, 0);
@@ -146,7 +162,7 @@ void Renderer::drawRoundedRectFill(float x,
                                    const BorderRadius& radius,
                                    const ULBrush& brush) {
     if (w <= 0 || h <= 0) return;
-    if (_roundedRectDrawer->isFull()) flush();
+    if (_roundedRectDrawer->isFull()) drainBatch();
     closeMainSegment(_mainIsText);
     _mainIsText = false;
     // 描边实例不关心画刷，只有填充触发画刷分段
@@ -253,7 +269,7 @@ void Renderer::drawPoint(float x, float y, float size, const ULBrush& brush) {
 
 void Renderer::drawSolidBorder(float x, float y, float w, float h, const Border& border) {
     if (w <= 0 || h <= 0) return;
-    if (_roundedRectDrawer->isFull()) flush();
+    if (_roundedRectDrawer->isFull()) drainBatch();
     closeMainSegment(_mainIsText);
     _mainIsText = false;
     // 描边实例自带颜色、忽略渐变 uniform → 加入当前矩形段即可，不触发画刷切换。
@@ -384,8 +400,8 @@ void Renderer::drawText(float x, float y, const std::u16string& context, uint8_t
     // 容量兜底：一个字符 6 顶点，预留 6*字符数
     size_t need = 6 * myUtil::FontManager::UTF16ToCodePoints(context).size();
     if (_triangleBatch->vertexCount() + static_cast<int32_t>(need) > TriangleBatchDrawer::kMaxVertices) {
-        flush();
-        _mainIsText = true; // flush 后重新开始文字段
+        drainBatch();
+        _mainIsText = true; // 排空后重新开始文字段
     }
     _triangleBatch->setFontSize(size);
     _triangleBatch->setFontWeight(weight);
@@ -407,9 +423,49 @@ void Renderer::closeMainSegment(bool useFont) {
     _mainSegStart = _triangleBatch->vertexCount();
 }
 
+void Renderer::translate(DrawCommand cmd) {
+    std::visit(
+        Overload {[this](const ClearCmd& arg) { clear(arg.color); },
+                  [this](const RectCmd& arg) { drawRect(arg.x, arg.y, arg.w, arg.h, arg.brush); },
+                  [this](const TriangleCmd& arg) {
+                      drawTriangle(arg.x0, arg.y0, arg.x1, arg.y1, arg.x2, arg.y2, arg.brush);
+                  },
+                  [this](const LineCmd& arg) { drawLine(arg.x0, arg.y0, arg.x1, arg.y1, arg.width, arg.brush); },
+                  [this](const CircleCmd& arg) { drawCircle(arg.cx, arg.cy, arg.r, arg.brush, arg.fill, arg.width); },
+                  [this](const ArcCmd& arg) {
+                      drawArc(arg.cx, arg.cy, arg.r, arg.startDeg, arg.endDeg, arg.width, arg.brush);
+                  },
+                  [this](const RoundedRectFillCmd& arg) {
+                      drawRoundedRectFill(arg.x, arg.y, arg.w, arg.h, arg.radius, arg.brush);
+                  },
+                  [this](const BorderCmd& arg) { drawBorder(arg.x, arg.y, arg.w, arg.h, arg.border); },
+                  [this](const TextCmd& arg) { drawText(arg.x, arg.y, arg.text, arg.size, arg.weight); },
+                  [this](const PointCmd& arg) { drawPoint(arg.x, arg.y, arg.w, arg.color); }},
+        cmd);
+}
+
 void Renderer::flush() {
     if (!_inited) return;
 
+    for (auto& cmd : _pending) {
+        translate(std::move(cmd));
+    }
+    drainBatch();
+    _pending.clear();
+}
+
+void Renderer::drainBatch() {
+    // 只排空已积累的批次，不翻译新命令（保证命令级画序不被拆分）；
+    // 无论 replay 是否真的画了东西，段状态/命令列表/批次都要重置
+    replay();
+    _mainSegStart = 0;
+    _cmds.clear();
+    _triangleBatch->clear();
+    _roundedRectDrawer->clear();
+    _rectSegStart = 0;
+}
+
+bool Renderer::replay() {
     // 1. 关闭未关闭的段（跨类关段后最多只有一类有未关数据，双关无害）
     closeMainSegment(_mainIsText);
     _mainIsText = false;
@@ -418,7 +474,7 @@ void Renderer::flush() {
                          _rectBrush});
         _rectSegStart = _roundedRectDrawer->instanceCount();
     }
-    if (_cmds.empty()) return;
+    if (_cmds.empty()) return false;
 
     // 2. 两块 VBO 各上传一次
     _triangleBatch->updateBuffer();
@@ -433,12 +489,6 @@ void Renderer::flush() {
         }
     }
     myUtil::GlStateCache::unbindVAO();
-
-    // 4. 清空暂存与命令列表
-    _mainSegStart = 0;
-    _cmds.clear();
-    _triangleBatch->clear();
-    _roundedRectDrawer->clear();
-    _rectSegStart = 0;
+    return true;
 }
 } // namespace ULGui::base

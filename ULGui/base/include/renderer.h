@@ -13,6 +13,7 @@
 
 #include "border.h"
 #include "brush.h"
+#include "command/drawCommand.h"
 #include "geometry.h"
 #include "program.h"
 #include "roundedRectDrawer.h"
@@ -36,21 +37,8 @@ public:
     // 更新视口尺寸并重算正交投影（窗口尺寸变化时调用）
     void setViewport(int width, int height);
 
-    // 清屏
-    void clear(const RGBA& color);
-
-    // —— 图元接口：只往批处理缓冲区塞顶点，不真正绘制 ——
-    void drawRect(float x, float y, float w, float h, const ULBrush& brush);
-    void drawRoundedRectFill(float x, float y, float w, float h, const BorderRadius& radius, const ULBrush& brush);
-    void drawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, const ULBrush& brush);
-    void drawLine(float x0, float y0, float x1, float y1, float width, const ULBrush& brush);
-    void drawCircle(float cx, float cy, float r, const ULBrush& brush, bool fill, float width);
-    void drawArc(float cx, float cy, float r, float startDeg, float endDeg, float width, const ULBrush& brush);
-    void drawPoint(float x, float y, float size, const ULBrush& brush);
-    void drawSolidBorder(float x, float y, float w, float h, const Border& border);
-    // 绘制边框：矩形为边框所在区域，线宽/颜色/线型/圆角由 Border 描述
-    void drawBorder(float x, float y, float w, float h, const Border& border);
-    void drawText(float x, float y, const std::u16string& context, uint8_t size = 24, FontWeight weight = FontWeight::Normal);
+    void submit(DrawCommand&& cmd);
+    void submit(const DrawCommand& cmd);
 
     // 一次性上传所有顶点并绘制，然后清空缓冲区
     void flush();
@@ -63,6 +51,17 @@ private:
     Renderer& operator=(const Renderer&) = delete;
     Renderer& operator=(Renderer&&)      = delete;
 
+    void clear(const RGBA& color);
+    void drawLine(float x0, float y0, float x1, float y1, float width, const ULBrush& brush);
+    void drawPoint(float x, float y, float size, const ULBrush& brush);
+    void drawCircle(float cx, float cy, float r, const ULBrush& brush, bool fill, float width);
+    void drawRect(float x, float y, float w, float h, const ULBrush& brush);
+    void drawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, const ULBrush& brush);
+    void drawArc(float cx, float cy, float r, float startDeg, float endDeg, float width, const ULBrush& brush);
+    void drawRoundedRectFill(float x, float y, float w, float h, const BorderRadius& radius, const ULBrush& brush);
+    void drawBorder(float x, float y, float w, float h, const Border& border);
+    void drawSolidBorder(float x, float y, float w, float h, const Border& border);
+    void drawText(float x, float y, const std::u16string& context, uint8_t size = 24, FontWeight weight = FontWeight::Normal);
     // 顶点格式：pos(2) + color(4) + uv(2)
     void pushVertex(float x, float y, const RGBA& c, float u, float v);
     void pushTriangle(float x0, float y0, float x1, float y1, float x2, float y2, const ULBrush& brush);
@@ -72,6 +71,9 @@ private:
     void applyBrush(const ULBrush& brush);
     // 主批段未关闭时收成一条命令（切换到圆角矩形批前调用）
     void closeMainSegment(bool useFont = false);
+    void translate(DrawCommand cmd);
+    bool replay();
+    void drainBatch();
 
 private:
     // 保序命令：主批次与圆角矩形批次各自成段，按提交顺序回放
@@ -90,6 +92,8 @@ private:
     std::vector<DrawCmd> _cmds;
     uint32_t _mainSegStart {0}; // 当前主批段起点（顶点数）
     uint32_t _rectSegStart {0}; // 当前圆角矩形段起点（实例数）
+
+    std::vector<DrawCommand> _pending;
 
     ULBrush _brush;
     ULBrush _rectBrush;

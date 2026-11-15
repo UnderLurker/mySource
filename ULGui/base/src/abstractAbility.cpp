@@ -16,7 +16,7 @@ void AbstractAbility::setViewPortSize(const GInt32& width, const GInt32& height)
 void AbstractAbility::setText(float x, float y, const std::u16string& context, uint8_t size, FontWeight weight) {
     if (x < .0f || y < .0f) return;
     auto& render = base::Renderer::instance();
-    render.drawText(x, y, context, size, weight);
+    render.submit(TextCmd {x, y, weight, size, context});
 }
 
 void AbstractAbility::lineTo(const Point& start, const Point& end) { lineTo({start, end}); }
@@ -34,14 +34,14 @@ void AbstractAbility::lineTo(const std::vector<Point>& pointList) {
             for (size_t i = 0; i < n; ++i) {
                 const Point& a = pointList[i];
                 const Point& b = pointList[(i + 1) % n];
-                renderer.drawLine((float)a.x, (float)a.y, (float)b.x, (float)b.y, width, color);
+                renderer.submit(LineCmd {(float)a.x, (float)a.y, (float)b.x, (float)b.y, width, color});
             }
             break;
         case LINE_STRIP:
             for (size_t i = 0; i + 1 < n; ++i) {
                 const Point& a = pointList[i];
                 const Point& b = pointList[i + 1];
-                renderer.drawLine((float)a.x, (float)a.y, (float)b.x, (float)b.y, width, color);
+                renderer.submit(LineCmd {(float)a.x, (float)a.y, (float)b.x, (float)b.y, width, color});
             }
             break;
         case LINE: // 两两成对
@@ -49,32 +49,34 @@ void AbstractAbility::lineTo(const std::vector<Point>& pointList) {
             for (size_t i = 0; i + 1 < n; i += 2) {
                 const Point& a = pointList[i];
                 const Point& b = pointList[i + 1];
-                renderer.drawLine((float)a.x, (float)a.y, (float)b.x, (float)b.y, width, color);
+                renderer.submit(LineCmd {(float)a.x, (float)a.y, (float)b.x, (float)b.y, width, color});
             }
             break;
     }
 }
 
 void AbstractAbility::point(const Point& position) {
-    base::Renderer::instance().drawPoint((float)position.x, (float)position.y, _style.width, _style.color);
+    base::Renderer::instance().submit(PointCmd {(float)position.x, (float)position.y, _style.width, _style.color});
 }
 
 void AbstractAbility::circle(const Point& center, double radius, bool fill) {
     if (radius <= 0) return;
     auto& render = base::Renderer::instance();
-    render.drawCircle((float)center.x, (float)center.y, (float)radius, _style.color, fill, _style.width);
+    render.submit(CircleCmd {(float)center.x, (float)center.y, (float)radius, _style.width, fill, _style.color});
 }
 
 void AbstractAbility::arc(const Point& center, double radius, float startAngle, float endAngle) {
     if (radius <= 0) return;
     auto& render = base::Renderer::instance();
-    render.drawArc((float)center.x, (float)center.y, (float)radius, startAngle, endAngle, _style.width, _style.color);
+    render.submit(
+        ArcCmd {(float)center.x, (float)center.y, (float)radius, startAngle, endAngle, _style.width, _style.color});
 }
 
 void AbstractAbility::drawRect(const Point& leftTop, double width, double height) {
     if (width < 0 || height < 0) return;
     auto& render = base::Renderer::instance();
-    render.drawRoundedRectFill((float)leftTop.x, (float)leftTop.y, (float)width, (float)height, _border.radius, _brush);
-    render.drawBorder((float)leftTop.x, (float)leftTop.y, (float)width, (float)height, _border);
+    render.submit(
+        RoundedRectFillCmd {(float)leftTop.x, (float)leftTop.y, (float)width, (float)height, _border.radius, _brush});
+    render.submit(BorderCmd {(float)leftTop.x, (float)leftTop.y, (float)width, (float)height, _border});
 }
 } // namespace ULGui::base
