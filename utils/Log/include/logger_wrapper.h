@@ -46,16 +46,23 @@ inline const char* ToStrLevel(LogLevel level) {
 }
 
 inline std::string CurrTime() {
-    char tmp[64];
-    std::time_t ptime = std::time(nullptr);
+    auto now = std::chrono::system_clock::now();
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wc++20-extensions"
+    auto ms = duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
+#pragma clang diagnostic pop
+    std::time_t ptime = std::chrono::system_clock::to_time_t(now);
     std::tm tm_buf {};
 #if defined(_WIN32)
     localtime_s(&tm_buf, &ptime);
 #else
     localtime_r(&ptime, &tm_buf);
 #endif
-    std::strftime(tmp, sizeof(tmp), "%Y-%m-%d %H:%M:%S ", &tm_buf);
-    return std::string(tmp);
+    char tmp[32];
+    std::strftime(tmp, sizeof(tmp), "%Y-%m-%d %H:%M:%S", &tm_buf);
+    char out[48];
+    std::snprintf(out, sizeof(out), "%s.%03d ", tmp, (int)ms.count());
+    return std::string(out);
 }
 
 // 线程安全、无固定上限栈缓冲的 vsnprintf 追加

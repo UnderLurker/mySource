@@ -446,12 +446,19 @@ void Renderer::translate(DrawCommand cmd) {
 
 void Renderer::flush() {
     if (!_inited) return;
-
-    for (auto& cmd : _pending) {
-        translate(std::move(cmd));
+    size_t index = 0;
+    for (; index < std::min(_pending.size(), _retained.size()); index++) {
+        if (_pending[index].index() != _retained[index].index()) {
+            translate(std::move(_pending[index]));
+        }
+    }
+    for (; index < _pending.size(); index++) {
+        translate(std::move(_pending[index]));
     }
     drainBatch();
-    _pending.clear();
+    _retained.clear();
+    _retained.swap(_pending);
+    myUtil::GlStateCache::clearDrawCall();
 }
 
 void Renderer::drainBatch() {

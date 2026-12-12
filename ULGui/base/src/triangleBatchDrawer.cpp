@@ -116,7 +116,7 @@ void TriangleBatchDrawer::drawRange(int32_t first, int32_t count, const glm::mat
 
     if (!useFont) {
         _texture->activeTexture(GL_TEXTURE0);
-        glDrawArrays(GL_TRIANGLES, first, count);
+        myUtil::GlStateCache::drawDrawArray(myUtil::GlStateCache::TRIANGLES, first, count);
         return;
     }
 
@@ -126,7 +126,7 @@ void TriangleBatchDrawer::drawRange(int32_t first, int32_t count, const glm::mat
     if (_fontRuns.empty()) {
         // 兜底：无分页记录时按第 0 页整段绘制
         bindTexture(_fontSize, _fontWeight, 0);
-        glDrawArrays(GL_TRIANGLES, first, count);
+        myUtil::GlStateCache::drawDrawArray(myUtil::GlStateCache::TRIANGLES, first, count);
         return;
     }
     for (size_t i = 0; i < _fontRuns.size(); ++i) {
@@ -137,7 +137,7 @@ void TriangleBatchDrawer::drawRange(int32_t first, int32_t count, const glm::mat
         const int32_t segEnd   = std::min(runEnd, end);
         if (segStart >= segEnd) continue;
         bindTexture(_fontRuns[i].size, _fontRuns[i].weight, _fontRuns[i].page);
-        glDrawArrays(GL_TRIANGLES, segStart, segEnd - segStart);
+        myUtil::GlStateCache::drawDrawArray(myUtil::GlStateCache::TRIANGLES, segStart, segEnd - segStart);
     }
 }
 

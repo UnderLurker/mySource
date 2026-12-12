@@ -21,6 +21,17 @@ namespace myUtil {
  */
 class GlStateCache {
 public:
+    /** @brief 绘制顶点的图形 */
+    enum DrawType : uint8_t{
+        POINT,
+        LINE,
+        LINE_LOOP,
+        LINE_STRIP,
+        TRIANGLES,
+        TRIANGLES_STRIP,
+        TRIANGLES_FAN,
+    };
+
     /** @brief 绑定 program；与当前绑定相同则跳过。 */
     static void useProgram(uint32_t id);
 
@@ -47,6 +58,15 @@ public:
 
     /** @brief 纹理删除后调用，使缓存失效。 */
     static void invalidateTexture(uint32_t id);
+
+    /** @brief 此接口可以统计单帧drawCall次数 */
+    static void drawDrawArray(DrawType type, int32_t first, int32_t count);
+
+    /** @brief 此接口可统计单帧drawCall次数 */
+    static void drawArraysInstanced(DrawType type, int32_t first, int32_t count, int32_t instanceCount);
+
+    /** @brief 清空单帧drawCall计数 */
+    static void clearDrawCall();
 };
 
 } // namespace myUtil

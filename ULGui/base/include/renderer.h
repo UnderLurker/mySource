@@ -94,6 +94,7 @@ private:
     uint32_t _rectSegStart {0}; // 当前圆角矩形段起点（实例数）
 
     std::vector<DrawCommand> _pending;
+    std::vector<DrawCommand> _retained;
 
     ULBrush _brush;
     ULBrush _rectBrush;
