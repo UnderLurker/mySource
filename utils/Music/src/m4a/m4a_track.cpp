@@ -5,7 +5,7 @@
 
 namespace myUtil {
 
-M4AStatus TrackHeaderBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus TrackHeaderBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     const uint8_t* tmpBody = body;
     if (_header.version == 1) {
         creationTime     = GetValue<uint64_t>(tmpBody);

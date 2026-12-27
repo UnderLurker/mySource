@@ -17,7 +17,7 @@ M4AStatus SubTrackInformation::OnProcessData(const uint8_t* body, size_t length)
     }
     return SUCCESS;
 }
-M4AStatus SubTrackSampleGroupBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus SubTrackSampleGroupBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     groupingType           = GetValue<uint32_t>(body);
     itemCount              = GetValue<uint16_t>(body + 4);
     groupDescriptionIndexs = std::make_unique<uint32_t[]>(itemCount);

@@ -199,7 +199,7 @@ bool FullBox::ProcessFullBox(std::fstream& file) {
     delete[] data;
     return true;
 }
-bool FullBox::ProcessFullBox(const uint8_t* body, size_t length) {
+bool FullBox::ProcessFullBox(const uint8_t* body, size_t /* length */) {
     _header.version = body[0];
     _header.flags   = (GetValue<uint8_t>(body + 1) << 16) | GetValue<uint16_t>(body + 2);
     return true;

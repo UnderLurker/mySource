@@ -19,7 +19,7 @@ M4AStatus BinaryXMLBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus ItemLocationBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus ItemLocationBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     offsetSize     = *body >> 4;
     lengthSize     = *body & 0x0F;
     baseOffsetSize = *(body + 1) >> 4;
@@ -70,7 +70,7 @@ M4AStatus ItemLocationBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus PrimaryItemBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus PrimaryItemBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     if (_header.version == 0) itemId = GetValue<uint16_t>(body);
     else itemId = GetValue<uint32_t>(body);
     return SUCCESS;
@@ -89,8 +89,8 @@ M4AStatus ItemInfoBox::ProcessData(std::fstream& file) {
     return SUCCESS;
 }
 
-void ItemInfoEntry::FDItemInfoExtension::ProcessData(const uint8_t* body, size_t length, uint32_t& pos) {
-    contentLocation  = std::string((char*)(body + pos));
+void ItemInfoEntry::FDItemInfoExtension::ProcessData(const uint8_t* body, size_t /* length */, uint32_t& pos) {
+    contentLocation   = std::string((char*)(body + pos));
     pos             += contentLocation.length() + 1;
     contentMD5       = std::string((char*)(body + pos));
     pos             += contentMD5.length() + 1;
@@ -157,7 +157,7 @@ M4AStatus ItemInfoEntry::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus MetaboxRelationBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus MetaboxRelationBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     firstMetaboxHandlerType  = GetValue<uint32_t>(body);
     secondMetaboxHandlerType = GetValue<uint32_t>(body + 4);
     metaboxRelation          = GetValue<uint8_t>(body + 8);

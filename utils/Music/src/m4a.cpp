@@ -11,7 +11,7 @@ MusicStatus M4a::analysis() {
     try {
         std::fstream file(getFilePath(), ios::in | ios::binary);
         file.seekg(0, std::ios::end);
-        size_t end = file.tellg();
+        std::streampos end = file.tellg();
         file.seekg(0, std::ios::beg);
         if (file.fail()) return ERROR_FILE_PATH;
         while (file.tellg() < end) {

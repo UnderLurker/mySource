@@ -12,10 +12,6 @@ namespace myUtil {
 struct SampleTableBox : public Box {};
 // STSD
 struct SampleDescriptionBox : public LeafFullBox {
-    struct SampleEntry : public LeafBox {
-        //    uint8_t reserved[6] = {0};
-        uint16_t dataReferenceIndex;
-    };
     uint32_t entryCount;
     M4AStatus OnProcessData(const uint8_t* body, size_t length) override;
 };

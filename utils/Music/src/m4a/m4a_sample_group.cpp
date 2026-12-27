@@ -5,7 +5,7 @@
 
 namespace myUtil {
 
-M4AStatus SampleToGroupBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus SampleToGroupBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     groupingType = GetValue<uint32_t>(body);
     uint32_t pos = 4;
     if (_header.version == 1) {

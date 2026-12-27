@@ -106,7 +106,7 @@ M4AStatus SampleDependencyTypeBox::OnProcessData(const uint8_t* body, size_t len
     return SUCCESS;
 }
 
-M4AStatus EditListBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus EditListBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     entryCount = GetValue<uint32_t>(body);
     if (_header.version == 1) {
         segmentDuration64 = std::make_unique<uint64_t[]>(entryCount);

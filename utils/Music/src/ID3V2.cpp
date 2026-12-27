@@ -84,7 +84,7 @@ TagFrame ID3V2::getTagFrame(std::fstream& file) {
     while (file.get() == 0)
         size++;
     file.seekg(-1, std::ios::cur);
-    for (int32_t i = 0; i < frame._header.size - size; i++) {
+    for (size_t i = 0; i < frame._header.size - size; i++) {
         frame._content[i] = static_cast<int8_t>(file.get());
     }
     frame._content[frame._header.size] = '\0';

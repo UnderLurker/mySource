@@ -60,7 +60,7 @@ M4AStatus CompactSampleSizeBox::OnProcessData(const uint8_t* body, size_t length
     return SUCCESS;
 }
 
-M4AStatus SampleToChunkBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus SampleToChunkBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     entryCount             = GetValue<uint32_t>(body);
     firstChunk             = std::make_unique<uint32_t[]>(entryCount);
     samplesPerChunk        = std::make_unique<uint32_t[]>(entryCount);
@@ -73,7 +73,7 @@ M4AStatus SampleToChunkBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus ChunkOffsetBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus ChunkOffsetBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     entryCount  = GetValue<uint32_t>(body);
     chunkOffset = std::make_unique<uint32_t[]>(entryCount);
     for (size_t i = 0; i < entryCount; i++) {
@@ -82,7 +82,7 @@ M4AStatus ChunkOffsetBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus ChunkLargeOffsetBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus ChunkLargeOffsetBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     entryCount  = GetValue<uint32_t>(body);
     chunkOffset = std::make_unique<uint64_t[]>(entryCount);
     for (size_t i = 0; i < entryCount; i++) {
@@ -91,7 +91,7 @@ M4AStatus ChunkLargeOffsetBox::OnProcessData(const uint8_t* body, size_t length)
     return SUCCESS;
 }
 
-M4AStatus PaddingBitsBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus PaddingBitsBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     sampleCount  = GetValue<uint32_t>(body);
     uint32_t len = (sampleCount + 1) / 2;
     padInfos     = std::make_unique<PadInfo[]>(len);
@@ -105,7 +105,7 @@ M4AStatus PaddingBitsBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus SubSampleInformationBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus SubSampleInformationBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     count        = GetValue<uint32_t>(body);
     entry        = std::make_unique<SubSampleEntry[]>(count);
     uint32_t pos = 4;
@@ -133,7 +133,7 @@ M4AStatus SubSampleInformationBox::OnProcessData(const uint8_t* body, size_t len
     return SUCCESS;
 }
 
-M4AStatus SampleAuxiliaryInformationSizesBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus SampleAuxiliaryInformationSizesBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     uint32_t pos = 0;
     if (_header.flags & 1) {
         auxInfoType           = GetValue<uint32_t>(body);
@@ -148,7 +148,7 @@ M4AStatus SampleAuxiliaryInformationSizesBox::OnProcessData(const uint8_t* body,
     return SUCCESS;
 }
 
-M4AStatus SampleAuxiliaryInformationOffsetsBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus SampleAuxiliaryInformationOffsetsBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     uint32_t pos = 0;
     if (_header.flags & 1) {
         auxInfoType           = GetValue<uint32_t>(body);

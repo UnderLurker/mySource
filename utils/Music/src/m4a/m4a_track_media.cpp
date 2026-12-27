@@ -5,7 +5,7 @@
 
 namespace myUtil {
 
-M4AStatus MediaHeaderBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus MediaHeaderBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     auto tmpBody = body;
     if (_header.version == 1) {
         creationTime      = GetValue<uint64_t>(tmpBody);

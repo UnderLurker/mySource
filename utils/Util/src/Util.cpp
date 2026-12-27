@@ -39,7 +39,7 @@ vector<string> Split(const string& source, char ch){
     if(pre!=0) res.push_back(source.substr(pre));
     return res;
 }
-vector<string> Split(const char* source,size_t len,char ch){
+vector<string> Split(const char* source, size_t /* len */, char ch){
     string str(source);
     return Split(str,ch);
 }
@@ -54,7 +54,7 @@ vector<wstring> Split(const wstring& source, wchar_t ch){
     if(pre!=0) res.push_back(source.substr(pre));
     return res;
 }
-vector<wstring> Split(const wchar_t* source,size_t len,wchar_t ch){
+vector<wstring> Split(const wchar_t* source, size_t /* len */, wchar_t ch){
     wstring str(source);
     return Split(str,ch);
 }

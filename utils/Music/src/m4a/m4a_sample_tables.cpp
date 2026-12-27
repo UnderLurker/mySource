@@ -5,7 +5,7 @@
 
 namespace myUtil {
 
-M4AStatus SampleDescriptionBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus SampleDescriptionBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     entryCount = GetValue<uint32_t>(body);
     for (size_t i = 0; i < entryCount; i++) {
         // process SampleEntry

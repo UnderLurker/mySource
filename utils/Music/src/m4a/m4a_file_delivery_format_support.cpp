@@ -34,7 +34,7 @@ M4AStatus FilePartitionBox::OnProcessData(const uint8_t* body, size_t length) {
     maxNumberOfEncodingSymbols  = GetValue<uint16_t>(body + pos + 10);
     pos                        += 12;
     entryCount                  = 0;
-    for (int32_t i = 0; i < length - pos; i++) {
+    for (size_t i = 0; i < length - pos; i++) {
         if (*(body + pos + i) == '\0') {
             schemeSpecificInfo  = std::string((char*)(body + pos), i);
             pos                += i;
@@ -52,14 +52,14 @@ M4AStatus FilePartitionBox::OnProcessData(const uint8_t* body, size_t length) {
         blockCount = std::make_unique<uint16_t[]>(entryCount);
         blockSize  = std::make_unique<uint32_t[]>(entryCount);
     }
-    for (int32_t i = 0; i < entryCount; i++) {
+    for (size_t i = 0; i < entryCount; i++) {
         blockCount[i] = GetValue<uint16_t>(body + pos + 6 * i);
         blockSize[i]  = GetValue<uint32_t>(body + pos + 6 * i + 2);
     }
     return SUCCESS;
 }
 
-M4AStatus FECReservoirBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus FECReservoirBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     int32_t pos = 0;
     if (_header.version == 0) {
         entryCount  = GetValue<uint16_t>(body);
@@ -69,7 +69,7 @@ M4AStatus FECReservoirBox::OnProcessData(const uint8_t* body, size_t length) {
         pos        += 4;
     }
     itemIds = std::make_unique<uint8_t[]>(entryCount * (_header.version == 0 ? 2 : 4));
-    for (int32_t i = 0; i < entryCount; i++) {
+    for (size_t i = 0; i < entryCount; i++) {
         if (_header.version == 0) {
             uint16_t t         = GetValue<uint16_t>(body + pos + 6 * i);
             itemIds[2 * i]     = t >> 4;
@@ -87,7 +87,7 @@ M4AStatus FECReservoirBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus FDSessionGroupBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus FDSessionGroupBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     int32_t pos                 = 0;
     numSessionGroups            = GetValue<uint16_t>(body);
     pos                        += 2;
@@ -125,7 +125,7 @@ M4AStatus GroupIdToNameBox::OnProcessData(const uint8_t* body, size_t length) {
     for (uint16_t i = 0; i < entryCount; i++) {
         groupIds[i]  = GetValue<uint32_t>(body + pos);
         pos         += 4;
-        for (int32_t j = 0; j < length - pos; j++) {
+        for (size_t j = 0; j < length - pos; j++) {
             if (*(body + pos + j) == '\0') {
                 groupNames.emplace_back((char*)(body + pos), j);
                 pos += j;
@@ -136,7 +136,7 @@ M4AStatus GroupIdToNameBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus FileReservoirBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus FileReservoirBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     if (_header.version == 0) {
         entryCount = GetValue<uint16_t>(body);
     } else {

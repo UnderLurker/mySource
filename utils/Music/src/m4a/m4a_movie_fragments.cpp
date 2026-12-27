@@ -9,7 +9,7 @@ namespace {
 bool CheckFlag(uint32_t flags, uint32_t check) { return (flags & check) == check; };
 } // namespace
 
-M4AStatus MovieExtendsHeaderBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus MovieExtendsHeaderBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     if (_header.version == 1) {
         fragmentDuration = GetValue<uint64_t>(body);
     } else { // version == 0
@@ -18,7 +18,7 @@ M4AStatus MovieExtendsHeaderBox::OnProcessData(const uint8_t* body, size_t lengt
     return SUCCESS;
 }
 
-M4AStatus TrackExtendsBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus TrackExtendsBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     trackId                   = GetValue<uint32_t>(body);
     descriptionIndex          = GetValue<uint32_t>(body + 4);
     duration                  = GetValue<uint32_t>(body + 8);
@@ -34,12 +34,12 @@ M4AStatus TrackExtendsBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus MovieFragmentHeaderBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus MovieFragmentHeaderBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     sequenceNumber = GetValue<uint32_t>(body);
     return SUCCESS;
 }
 
-M4AStatus TrackFragmentHeaderBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus TrackFragmentHeaderBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     trackId      = GetValue<uint32_t>(body);
     uint32_t pos = 4;
     if (CheckFlag(_header.flags, 0x000001)) { ReadData(body, baseDataOffset, pos); }
@@ -54,7 +54,7 @@ M4AStatus TrackFragmentHeaderBox::OnProcessData(const uint8_t* body, size_t leng
     return SUCCESS;
 }
 
-M4AStatus TrackRunBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus TrackRunBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     count = GetValue<uint32_t>(body);
     if (count == 0) return SUCCESS;
     uint32_t pos = 4;
@@ -73,7 +73,7 @@ M4AStatus TrackRunBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus TrackFragmentRandomAccessBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus TrackFragmentRandomAccessBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     trackId              = GetValue<uint32_t>(body);
     auto lengthInfo      = GetValue<uint8_t>(body + 7);
     lengthSize.reserved  = 0;
@@ -110,18 +110,18 @@ M4AStatus TrackFragmentRandomAccessBox::OnProcessData(const uint8_t* body, size_
     return SUCCESS;
 }
 
-M4AStatus MovieFragmentRandomAccessOffsetBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus MovieFragmentRandomAccessOffsetBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     size = GetValue<uint32_t>(body);
     return SUCCESS;
 }
 
-M4AStatus TrackFragmentBaseMediaDecodeTimeBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus TrackFragmentBaseMediaDecodeTimeBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     if (_header.version == 1) baseMediaDecodeTime = GetValue<uint64_t>(body);
     else baseMediaDecodeTime = GetValue<uint32_t>(body);
     return SUCCESS;
 }
 
-M4AStatus LevelAssignmentBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus LevelAssignmentBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     levelCount = GetValue<uint8_t>(body);
     if (levelCount == 0) return SUCCESS;
     uint32_t pos = 1;
@@ -152,12 +152,12 @@ M4AStatus LevelAssignmentBox::OnProcessData(const uint8_t* body, size_t length) 
     return SUCCESS;
 }
 
-M4AStatus TrackExtensionPropertiesBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus TrackExtensionPropertiesBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     trackId = GetValue<uint32_t>(body);
     return SUCCESS;
 }
 
-M4AStatus AlternativeStartupSequencePropertiesBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus AlternativeStartupSequencePropertiesBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     if (_header.version == 0) {
         minInitialAltStartupOffset = GetValue<int32_t>(body);
         return SUCCESS;

@@ -11,7 +11,7 @@ MusicStatus MP3::analysis() {
     try {
         fstream file(getFilePath(), ios::in | ios::binary);
         file.seekg(0, std::ios::end);
-        size_t end = file.tellg();
+        long end = file.tellg();
         file.seekg(0, std::ios::beg);
         if (file.fail()) return ERROR_FILE_PATH;
         _id3v2.readData(file);

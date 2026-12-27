@@ -50,8 +50,8 @@ public:
     virtual M4AStatus ProcessHeader(const uint8_t* body, size_t length);
     // Analyze Box with SubBox
     virtual M4AStatus ProcessData(std::fstream& file);
-    virtual bool ProcessFullBox(std::fstream& file) { return false; }
-    virtual bool ProcessFullBox(const uint8_t* body, size_t length) { return false; }
+    virtual bool ProcessFullBox(std::fstream& /* file */) { return false; }
+    virtual bool ProcessFullBox(const uint8_t* /* body */, size_t /* length */) { return false; }
     // Example: extend FullBox and has other Box
     M4AStatus ProcessChildBox(std::fstream& file, int64_t remainLen);
 
@@ -95,7 +95,7 @@ protected:
      * @param length
      * @return
      */
-    virtual M4AStatus OnProcessData(const uint8_t* body, size_t length) { return SUCCESS; }
+    virtual M4AStatus OnProcessData(const uint8_t* /* body */, size_t /* length */) { return SUCCESS; }
 };
 
 class LeafFullBox : public virtual LeafBox, public virtual FullBox {};
@@ -106,6 +106,11 @@ struct FileTypeBox : public LeafBox {
     uint32_t minorVersion;
     std::vector<uint32_t> compatibleBrands;
     M4AStatus OnProcessData(const uint8_t* body, size_t length) override;
+};
+
+struct SampleEntry {
+    //    uint8_t reserved[6] = {0};
+    uint16_t dataReferenceIndex;
 };
 
 template<typename T, std::enable_if_t<std::is_integral_v<T>, bool> = true>

@@ -5,7 +5,7 @@
 
 namespace myUtil {
 
-M4AStatus SegmentIndexBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus SegmentIndexBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     uint32_t pos = 0;
     ReadData(body, referenceId, pos);
     ReadData(body, timescale, pos);
@@ -34,7 +34,7 @@ M4AStatus SegmentIndexBox::OnProcessData(const uint8_t* body, size_t length) {
     return SUCCESS;
 }
 
-M4AStatus SubsegmentIndexBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus SubsegmentIndexBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     uint32_t pos = 0;
     ReadData(body, subsegmentCount, pos);
     ranges = std::make_unique<RangeList[]>(subsegmentCount);
@@ -51,7 +51,7 @@ M4AStatus SubsegmentIndexBox::OnProcessData(const uint8_t* body, size_t length) 
     return SUCCESS;
 }
 
-M4AStatus ProducerReferenceTimeBox::OnProcessData(const uint8_t* body, size_t length) {
+M4AStatus ProducerReferenceTimeBox::OnProcessData(const uint8_t* body, size_t /* length */) {
     uint32_t pos = 0;
     ReadData(body, referenceTrackId, pos);
     ReadData(body, ntpTimeStamp, pos);

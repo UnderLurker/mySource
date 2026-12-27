@@ -9,6 +9,7 @@
 
 #include "m4a/m4a_file_delivery_format_support.h"
 #include "m4a/m4a_general.h"
+#include "m4a/m4a_hint_track_formats.h"
 #include "m4a/m4a_metadata_support.h"
 #include "m4a/m4a_movie.h"
 #include "m4a/m4a_movie_fragments.h"
@@ -17,6 +18,7 @@
 #include "m4a/m4a_sample_tables.h"
 #include "m4a/m4a_segments.h"
 #include "m4a/m4a_sub_tracks.h"
+#include "m4a/m4a_support_for_incomplete_tracks.h"
 #include "m4a/m4a_support_for_protected_streams.h"
 #include "m4a/m4a_track.h"
 #include "m4a/m4a_track_data_layout.h"
@@ -138,6 +140,15 @@ const std::map<BoxType, BoxCreator> BoxMap = {
     {myUtil::BoxType::SIDX, []() { return std::make_shared<SegmentIndexBox>(); }                        },
     {myUtil::BoxType::SSIX, []() { return std::make_shared<SubsegmentIndexBox>(); }                     },
     {myUtil::BoxType::PRFT, []() { return std::make_shared<ProducerReferenceTimeBox>(); }               },
+    // support for incomplete tracks
+    {myUtil::BoxType::CINF, []() { return std::make_shared<CompleteTrackInfoBox>(); }                   },
+    // hint track formats
+    {myUtil::BoxType::RTP, []() { return std::make_shared<RtpHintSampleEntry>(); }                      },
+    {myUtil::BoxType::TIMS, []() { return std::make_shared<TimeScaleEntry>(); }                         },
+    {myUtil::BoxType::TSRO, []() { return std::make_shared<TimeOffset>(); }                             },
+    {myUtil::BoxType::SNRO, []() { return std::make_shared<SequenceOffset>(); }                         },
+    {myUtil::BoxType::SRTP, []() { return std::make_shared<SrtpHintSampleEntry>(); }                    },
+    {myUtil::BoxType::SRPP, []() { return std::make_shared<SRTPProcessBox>(); }                         },
 
 };
 } // namespace myUtil

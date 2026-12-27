@@ -77,3 +77,4 @@ FontManager (单例, glyph.h/.cpp)
 - 纹理数组 `GL_TEXTURE_2D_ARRAY`：页尺寸相同，可合并成一次 draw call（需改 shader 为 sampler2DArray、扩展 Texture 类、预留层数）。
 - 未用字形淘汰（LRU）或按需释放整页。
 - 空字形目前 UV 指向 (0,0)，渲染端按 `size==0` 跳过——保持该约定。
+- **渲染命令化改造路线**（语义 DrawCommand → display list → 保留模式 → 排序优化）：见 `doc/render-command-architecture.md`，按阶段实施，阶段 0 是行为零变化的立边界改动。
